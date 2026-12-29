@@ -1,15 +1,24 @@
 # Node
 node_modules/
 
+# Build output
+frontend/build/
+coverage/
+
 # Python
 __pycache__/
 *.pyc
-
-# ML Model
-*.pkl
+.venv/
+venv/
 
 # Environment
 .env
+.env.local
+
+# Logs
+*.log
+npm-debug.log*
 
 # OS
 .DS_Store
+Thumbs.db
