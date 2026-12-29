@@ -35,21 +35,39 @@ if (!process.env.JWT_SECRET) {
 }
 
 const allowedOrigins = (
-  process.env.CLIENT_ORIGIN || "http://localhost:3000,http://127.0.0.1:3000"
+  process.env.CLIENT_ORIGIN ||
+  `http://localhost:3000,http://127.0.0.1:3000,http://localhost:${PORT},http://127.0.0.1:${PORT}`
 )
   .split(",")
-  .map((origin) => origin.trim())
+  .map((origin) => origin.trim().replace(/\/+$/, ""))
   .filter(Boolean);
+
+const isSameOrigin = (origin, host) => {
+  if (!origin || !host) {
+    return false;
+  }
+  try {
+    return new URL(origin).host.toLowerCase() === String(host).toLowerCase();
+  } catch (error) {
+    return false;
+  }
+};
 
 app.disable("x-powered-by");
 app.use(
-  cors({
-    origin(origin, callback) {
-      if (!origin || allowedOrigins.includes("*") || allowedOrigins.includes(origin)) {
-        return callback(null, true);
-      }
-      return callback(new Error("Origin is not allowed by CORS"));
+  cors((req, callback) => {
+    const origin = req.headers.origin;
+    const normalizedOrigin = typeof origin === "string" ? origin.replace(/\/+$/, "") : "";
+    const host = req.get("host");
+    if (
+      !origin ||
+      allowedOrigins.includes("*") ||
+      allowedOrigins.includes(normalizedOrigin) ||
+      isSameOrigin(origin, host)
+    ) {
+      return callback(null, { origin: true });
     }
+    return callback(new Error("Origin is not allowed by CORS"));
   })
 );
 app.use(express.json({ limit: "100kb" }));
